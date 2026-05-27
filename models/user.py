@@ -2,9 +2,10 @@ from database import Base
 
 from sqlalchemy import Text, String
 from sqlalchemy.orm import Mapped, mapped_column
+from flask_login import UserMixin
 
 
-class User(Base):
+class User(UserMixin, Base):
     __tablename__ = 'user_account'
 
     id: Mapped[int] = mapped_column(primary_key=True, unique=True)

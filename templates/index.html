@@ -1,0 +1,6 @@
+{% if current_user.is_authenticated %}
+  Hi {{ current_user.name }}!
+  <a href="{{ url_for('auth.logout') }}">QUERO SAIR DAQUI AGORA</a>
+{% else %}
+  Você não está logado.
+{% endif %}

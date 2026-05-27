@@ -4,6 +4,9 @@ from config import TestingConfig
 from sqlalchemy.orm import Session
 from sqlalchemy import create_engine
 from database import Base
+from models.user import User
+import bcrypt
+from flask import current_app
 
 
 @pytest.fixture
@@ -23,8 +26,20 @@ def runner(app):
 
 
 @pytest.fixture()
-def session():
-    engine = create_engine(TestingConfig.SQLALCHEMY_DATABASE_URI)
-    Base.metadata.create_all(engine)
-    with Session(engine) as session:
+def session(app):
+    Base.metadata.create_all(app.engine)
+    with Session(app.engine) as session:
         yield session
+
+
+@pytest.fixture()
+def user(session, app):
+    password_hashed = bcrypt.hashpw('secret'.encode('utf-8'), bcrypt.gensalt()).decode(
+        'utf-8'
+    )
+    user = User(name='test', email='test@example.com', password=password_hashed)
+
+    session.add(user)
+    session.commit()
+    session.refresh(user)
+    return user
